@@ -235,9 +235,17 @@ function testCaseInsensitiveFS() {
 export const isCaseInsensitiveFS: boolean = testCaseInsensitiveFS()
 
 const VOLUME_RE = /^[A-Z]:/i
+const WINDOWS_DEVICE_PREFIX_RE = /^\/\/[.?]\//
 
 export function normalizePath(id: string): string {
-  return path.posix.normalize(isWindows ? slash(id) : id)
+  const normalized = isWindows ? slash(id) : id
+  if (WINDOWS_DEVICE_PREFIX_RE.test(normalized)) {
+    return (
+      normalized.slice(0, 4) +
+      path.posix.normalize(normalized.slice(4)).replace(/^\/+/, '')
+    )
+  }
+  return path.posix.normalize(normalized)
 }
 
 export function fsPathFromId(id: string): string {

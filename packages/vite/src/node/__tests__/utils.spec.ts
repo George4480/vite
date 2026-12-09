@@ -1580,3 +1580,16 @@ describe('resolveServerUrls', () => {
     expect(result.networkInterfaceNames).toStrictEqual([undefined])
   })
 })
+
+describe('normalizePath', () => {
+  test('preserves Windows device namespace prefixes', () => {
+    expect(normalizePath('//./nul/vfs/1/entry.js')).toBe(
+      '//./nul/vfs/1/entry.js',
+    )
+    expect(normalizePath('//./nul/vfs/1/../2/entry.js')).toBe(
+      '//./nul/vfs/2/entry.js',
+    )
+    expect(normalizePath('//?/C:/foo/bar/../baz.js')).toBe('//?/C:/foo/baz.js')
+    expect(normalizePath('/foo//bar/../baz.js')).toBe('/foo/baz.js')
+  })
+})
