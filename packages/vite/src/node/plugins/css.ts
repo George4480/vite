@@ -1388,16 +1388,37 @@ export function cssAnalysisPlugin(config: ResolvedConfig): Plugin {
             for (const file of pluginImports) {
               depModules.add(moduleGraph.createFileOnlyEntry(file))
             }
-            moduleGraph.updateModuleInfo(
-              thisModule,
-              depModules,
-              null,
-              // The root CSS proxy module is self-accepting and should not
-              // have an explicit accept list
-              new Set(),
-              null,
-              isSelfAccepting,
-            )
+            return moduleGraph
+              .updateModuleInfo(
+                thisModule,
+                depModules,
+                null,
+                // The root CSS proxy module is self-accepting and should not
+                // have an explicit accept list
+                new Set(),
+                null,
+                isSelfAccepting,
+              )
+              .then((noLongerImported) => {
+                if (noLongerImported) {
+                  for (const mod of noLongerImported) {
+                    if (
+                      !mod.id &&
+                      mod.file &&
+                      mod.type === 'asset' &&
+                      mod.importers.size === 0
+                    ) {
+                      const fileMods = moduleGraph.fileToModulesMap.get(mod.file)
+                      if (fileMods) {
+                        fileMods.delete(mod)
+                        if (fileMods.size === 0) {
+                          moduleGraph.fileToModulesMap.delete(mod.file)
+                        }
+                      }
+                    }
+                  }
+                }
+              })
           } else {
             thisModule.isSelfAccepting = isSelfAccepting
           }
