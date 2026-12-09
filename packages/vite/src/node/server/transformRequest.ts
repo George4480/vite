@@ -344,6 +344,12 @@ async function loadAndTransform(
 
   // ensure module in graph after successful load
   mod ??= await moduleGraph._ensureEntryFromUrl(url, undefined, resolved)
+  if (loadResult.meta) {
+    mod.meta = { ...mod.meta, ...loadResult.meta }
+    if (mod.info) {
+      mod.info.meta = { ...mod.info.meta, ...loadResult.meta }
+    }
+  }
   pluginContainer._updateModuleLoadAddedImports(id, loadResult.addedImports)
 
   // transform

@@ -682,6 +682,35 @@ describe('plugin container', () => {
       expect(closeBundleCalled).toBe(true)
       expect(closeBundleError).toBeUndefined()
     })
+
+    it('preserves load hook meta for transform in dev client pipeline', async () => {
+      let seenMeta: unknown
+      await using environment = await getDevEnvironment({
+        plugins: [
+          {
+            name: 'load-meta-probe',
+            enforce: 'pre',
+            resolveId(id) {
+              if (id === '/virtual-load-meta.js') return '\0virtual-load-meta.js'
+            },
+            load(id) {
+              if (id === '\0virtual-load-meta.js') {
+                return { code: 'export const x = 1', meta: { probe: 'from-load' } }
+              }
+            },
+            transform(_code, id) {
+              if (id === '\0virtual-load-meta.js') {
+                seenMeta = this.getModuleInfo(id)?.meta?.probe
+              }
+            },
+          },
+        ],
+      })
+
+      const result = await environment.transformRequest('/virtual-load-meta.js')
+      expect(result?.code).toContain('export const x = 1')
+      expect(seenMeta).toBe('from-load')
+    })
   })
 })
 
