@@ -1408,7 +1408,9 @@ export function cssAnalysisPlugin(config: ResolvedConfig): Plugin {
                       mod.type === 'asset' &&
                       mod.importers.size === 0
                     ) {
-                      const fileMods = moduleGraph.fileToModulesMap.get(mod.file)
+                      const fileMods = moduleGraph.fileToModulesMap.get(
+                        mod.file,
+                      )
                       if (fileMods) {
                         fileMods.delete(mod)
                         if (fileMods.size === 0) {
