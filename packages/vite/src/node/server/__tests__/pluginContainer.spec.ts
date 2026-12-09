@@ -691,11 +691,15 @@ describe('plugin container', () => {
             name: 'load-meta-probe',
             enforce: 'pre',
             resolveId(id) {
-              if (id === '/virtual-load-meta.js') return '\0virtual-load-meta.js'
+              if (id === '/virtual-load-meta.js')
+                return '\0virtual-load-meta.js'
             },
             load(id) {
               if (id === '\0virtual-load-meta.js') {
-                return { code: 'export const x = 1', meta: { probe: 'from-load' } }
+                return {
+                  code: 'export const x = 1',
+                  meta: { probe: 'from-load' },
+                }
               }
             },
             transform(_code, id) {
